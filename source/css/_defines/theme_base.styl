@@ -19,11 +19,15 @@ x-set-theme-with-color($color)
 
 // 设置链接颜色
 x-set-link-with-color($color)
-  $hue = hue($color)
-  $sat = saturation($color)
-  $light = lightness($color)
-  --link: x-hsla($hue, $sat, $light, 1)
-  --link-a20: x-hsla($hue, $sat, $light, 0.2)
+  if $color is a 'color'
+    $hue = hue($color)
+    $sat = saturation($color)
+    $light = lightness($color)
+    --link: x-hsla($hue, $sat, $light, 1)
+    --link-a20: x-hsla($hue, $sat, $light, 0.2)
+  else
+    --link: $color
+    --link-a20: unquote('color-mix(in srgb, var(--link) 20%, transparent)')
 
 // 设置背景色
 x-set-bg-colors($scheme)

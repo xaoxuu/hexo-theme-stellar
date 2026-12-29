@@ -1,0 +1,498 @@
+$blueprint-ink = #0a0d16
+// 装饰线固定使用青色和亮绿，独立于交互控件的主题色。
+$blueprint-cyan = #40d8ff
+$blueprint-lime = #bfff5a
+
+// 保留配置原色，只根据底色调整前景。
+$blueprint-on-primary = $blueprint-ink
+if contrast($c-theme, $blueprint-ink).ratio <= 4.5
+  $blueprint-on-primary = luminosity($c-theme) < .18 ? white : black
+
+blueprint-dark()
+  --background: #17171c
+  --card: #1f1f26
+  --text-p0: #f7f7fa
+  --text-p1: #e6e6eb
+  --text-p2: #cfcfd6
+  --text-p3: #a8a8b1
+  --block-border: #35353f
+  --blueprint-grid: #22242a
+  --blueprint-keyword: #cfacff
+  --blueprint-number: #ffaf88
+  if $c-link is a 'color'
+    x-set-link-with-color(lighten($c-link, 52%))
+
+:root,
+:root[data-theme='light']
+  --background: #fcfcfd
+  --card: #fff
+  --text-p0: $blueprint-ink
+  --text-p1: #151720
+  --text-p2: #252730
+  --text-p3: #606269
+  --block-border: #d4daf0
+  --blueprint-grid: #ebeef7
+  --blueprint-keyword: #7041ae
+  --blueprint-number: #ab3c17
+
+:root[data-theme='dark']
+  blueprint-dark()
+
+:root:not([data-theme])
+  @media (prefers-color-scheme: dark)
+    blueprint-dark()
+
+// 网格留在阅读区外，页头和正文共用同一块底色。
+blueprint-grid()
+  background-color: var(--background)
+  background-image: linear-gradient(var(--blueprint-grid) 1px, transparent 1px), linear-gradient(90deg, var(--blueprint-grid) 1px, transparent 1px)
+  background-size: 32px 32px
+  background-position: center top
+
+blueprint-button-shadow($base, $border = currentColor)
+  box-shadow: inset 0 0 0 2px $border, inset 0 -5px 0 $base
+
+body
+  blueprint-grid()
+
+::selection
+  background: $c-theme
+  color: $blueprint-on-primary
+
+appearance-standard-interactions()
+appearance-standard-prose()
+
+@media screen and (min-width: ($device-tablet + 1px)) and (max-width: $device-laptop)
+  // 单列布局下阻止正文上边距折叠到外层，保持侧栏位置不变。
+  body[data-page-type='content'] .site-workspace
+    display: flow-root
+
+.site-main
+  --blueprint-inset: 32px
+  display: flow-root
+  padding-top: 0
+  background: var(--card)
+  border-inline: 1px solid var(--block-border)
+  @media screen and (max-width: $device-tablet)
+    --blueprint-inset: var(--gap-base)
+    border: 0
+    > .brand-header
+      margin: 1.25rem var(--blueprint-inset) .5rem
+  &:has(> .article-banner-wrap + article.md-text.content)
+    background: var(--background)
+    @media screen and (min-width: $device-tablet + 1px)
+      margin-block: var(--gap-page)
+      border: 1px solid var(--block-border)
+      border-radius: $border-card-l
+      // 封面内收一圈边框，只在顶部跟随正文外框的弧线。
+      $inner-radius = 'max(0px, %s - 1px)' % $border-card-l
+      --blueprint-cover-corners: $inner-radius $inner-radius 0 0
+  &:has(> .post-list.post), &:has(nav.post)
+    background: transparent
+    border: 0
+    @media screen and (min-width: $device-tablet + 1px)
+      padding-top: var(--gap-page)
+    .listing-nav__surface:not(.is-pinned)
+      background: transparent
+      border-color: transparent
+
+.ui-surface
+  background: var(--card)
+  border: 1px solid var(--block-border)
+  border-radius: $border-card-l
+
+.site-region--topbar.ui-surface
+  border-width: 0 0 1px
+  border-radius: 0
+
+// 两个对角弧沿侧栏外缘定位，不占用收起状态下的可用宽度。
+.site-region--leftbar .site-region__decoration
+  position: absolute
+  inset: -5px
+  pointer-events: none
+  border-radius: 'calc(%s + 4px)' % $border-card-l
+  @media screen and (max-width: $device-tablet)
+    inset: -1px
+    border-radius: inherit
+  &:before, &:after
+    content: ''
+    position: absolute
+    width: $border-card-l
+    height: $border-card-l
+    border-style: solid
+  &:before
+    top: 0
+    left: 0
+    border-width: 8px 0 0 8px
+    border-color: $blueprint-lime
+    border-top-left-radius: inherit
+  &:after
+    bottom: 0
+    right: 0
+    border-width: 0 8px 8px 0
+    border-color: $blueprint-cyan
+    border-bottom-right-radius: inherit
+
+.site-region--leftbar
+  .ui-collection__item:hover
+    background-color: var(--block)
+  .site-region__body .ui-collection[data-variant='nav'] a.ui-collection__item,
+  .site-region__body .ui-collection[data-variant='icon'] a.ui-collection__item
+    border-radius: 2rem
+    &:not(.is-active):hover, &:not(.is-active):focus-visible
+      color: var(--text-p0)
+      background: var(--card)
+      blueprint-button-shadow(var(--item-theme))
+  .ui-collection__item.is-active
+    .ui-collection__indicator
+      background: currentColor
+    .ui-collection__title
+      font-weight: $fw-600
+    .ui-icon
+      --ui-icon-color: currentColor
+  .widget-instance--menu .ui-interactive
+    color: var(--text-p0)
+    &.is-active
+      // 折叠后无图标的菜单用 --block-border 绘制首字底色。
+      --block-border: $c-theme
+      &.is-themed
+        --block-border: var(--item-theme)
+        background-color: var(--block-border)
+        @supports (color: contrast-color(black))
+          color: contrast-color(var(--item-theme))
+      .ui-collection__initial
+        --item-theme: currentColor
+
+.site-region--leftbar .brand-search .search-trigger
+  border-radius: 2rem
+  background: var(--background)
+  color: var(--text-p0)
+  blueprint-button-shadow(var(--text-meta))
+  &:hover, &:focus-visible
+    box-shadow: inset 0 0 0 2px currentColor
+  .ui-icon
+    --ui-icon-opacity: 1
+    --ui-icon-color: currentColor
+  .ui-collection__title, .search-shortcut
+    color: inherit
+    font-weight: $fw-600
+
+.site-region--leftbar .search-wrapper > .search-form:before
+  background: var(--block-border)
+
+.post-list .archive-list a.post time,
+.widgets .widget-wrapper .widget-header > span,
+.widget-wrapper.toc .toc a
+  opacity: 1
+  color: var(--text-p3)
+
+@media screen and (max-width: $device-laptop)
+  .site-region--rightbar .site-region__surface.ui-drawer-surface
+    background: var(--card)
+    border: 1px solid var(--block-border)
+    &:before
+      display: none
+
+// 吸顶导航与文章列表共用一条对齐线。
+.listing-nav
+  top: 0
+
+.listing-nav__surface
+  display: flex
+  align-items: center
+  box-sizing: border-box
+  min-height: var(--shell-topbar-height)
+  margin: 0
+  padding-inline: calc(var(--blueprint-inset) - 4px)
+  background: var(--card)
+  border-radius: 0
+  border-bottom: 1px solid var(--block-border)
+
+.listing-nav nav a
+  border-radius: 2rem
+  color: var(--text-p0)
+  font-weight: $fw-600
+  padding-block: .375rem
+  @media screen and (min-width: $device-mobile)
+    padding-inline: 1.25rem
+  &:hover, &:focus-visible
+    background: var(--block)
+
+.site-region--leftbar .ui-collection__item.is-active,
+:root .site-main .listing-nav nav a.active,
+.paginator-wrap .current
+  color: $blueprint-on-primary
+  background: $c-theme
+  blueprint-button-shadow(rgba($blueprint-ink, .2), $blueprint-ink)
+  backdrop-filter: none
+  -webkit-backdrop-filter: none
+
+.site-dock
+  background: $blueprint-on-primary
+  &:before, &:after
+    display: none
+  .site-dock__button
+    color: $c-theme
+
+.site-shell[data-drawer] .site-dock .site-dock__button[aria-expanded='true']
+  background: $c-theme
+  color: $blueprint-on-primary
+
+.paginator-wrap
+  border: 1px solid var(--block-border)
+  box-shadow: none
+
+// 普通文章和封面加载失败的文章共用排版，波浪线叠在标题下方已有的间距内。
+.site-main .post-list.post
+  margin: 0 var(--blueprint-inset)
+  .post-card-wrap
+    margin: 0
+    padding-block: var(--gap-base)
+    border-radius: 0
+    box-shadow: none
+    @media screen and (max-width: $device-tablet)
+      padding-block: 8px
+  .post-card.post
+    box-shadow: none
+    &.photo
+      margin-block: 12px
+    &:not(.photo), &:has(> .cover > img.error)
+      background: transparent
+      clip-path: none
+      border-radius: 0
+      margin: 0
+      &:focus-visible
+        outline-offset: 4px
+      > .card-hover__spotlight
+        display: none
+      &:hover, &:focus-visible
+        .post-title, .headline
+          position: relative
+          &:after
+            content: ''
+            position: absolute
+            inset-inline-start: 0
+            top: calc(100% - 2px)
+            width: 2.5rem
+            height: .5rem
+            pointer-events: none
+            background: linear-gradient(90deg, $blueprint-cyan, $blueprint-lime)
+            svg-mask-icon(url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12'%3E%3Cpath d='M0 6Q6 0 12 6T24 6T36 6T48 6T60 6' fill='none' stroke='black' stroke-width='5'/%3E%3C/svg%3E"))
+  .md-text, .cover:has(> img.error) .cover-info
+    width: fit-content
+    padding: 12px 0
+  .post-title, .cover:has(> img.error) .headline
+    color: var(--text-p0)
+    font-size: var(--fsh3)
+    line-height: 1.35
+    font-weight: $fw-700
+    margin: 0
+    text-decoration: none
+    @media screen and (max-width: $device-mobile)
+      font-size: var(--fsh4)
+  .excerpt
+    margin: 0
+  .excerpt > p, .cover:has(> img.error) .caption
+    margin: .5rem 0 0
+    color: var(--text-p1)
+    font-size: var(--fs-content-base)
+    line-height: 1.6
+    white-space: normal
+    overflow: hidden
+    display: -webkit-box
+    -webkit-box-orient: vertical
+    -webkit-line-clamp: 2
+    @media screen and (max-width: $device-tablet)
+      font-size: $fs-15
+      -webkit-line-clamp: 3
+  .meta.cap
+    margin-top: .5rem
+    line-height: 1.5
+    .cap
+      font-weight: $fw-400
+    #post-meta
+      color: var(--text-p3)
+    svg
+      transform: none
+      margin-right: 6px
+    > span + span
+      margin-left: var(--gap-base)
+  .post-cover
+    width: 100%
+    margin: 0 0 var(--gap-base)
+    border-radius: $border-card-l
+
+.post-list .meta time,
+.bread-nav time
+  font-variant-numeric: tabular-nums
+
+.bread-nav time
+  font-family: $ff-code
+
+.post-list .meta .breadcrumb
+  color: var(--text-p1)
+  svg
+    color: unquote('color-mix(in srgb, var(--text-p2) 65%, var(--text-p0))')
+
+.post-list #archive .archive-header:after
+  background: $blueprint-lime
+
+.post-list .archive-list a.post:hover time,
+.post-list #cats a.cat:hover .badge
+  background: var(--theme)
+  color: $blueprint-on-primary
+
+body[data-article-style='story'] .md-text.content h2:not([class]),
+.post-list.topic .post-card.topic article .topic-title
+  &:before, &:after
+    background: $blueprint-lime
+
+body[data-article-style='story'] .md-text.content
+  > blockquote:not(:first-child), h3:not([class])
+    &:before, &:after
+      background-color: $blueprint-cyan
+  > blockquote:first-child
+    margin-inline: 0
+    padding: 0 0 0 1rem
+    border-left: 4px solid $blueprint-lime
+    border-radius: 0
+    background: none
+    &:before, &:after
+      content: none
+    > p:not([class])
+      text-indent: 0
+      line-height: 1.7
+    > :first-child
+      margin-top: 0
+    > :last-child
+      margin-bottom: 0
+
+body[data-page-type='content'] .article.banner.top
+  border-radius: var(--blueprint-cover-corners, 0px)
+  @supports not (corner-shape: superellipse(1))
+    &, > .bg + .content:before, > .bg + .content:after
+      clip-path: inset(0 round var(--blueprint-cover-corners, 0px))
+  > .bg + .content
+    // 封面保留原比例，窄屏换行时允许文字撑高横幅。
+    min-height: auto
+  .content .top
+    margin-inline: calc(var(--blueprint-inset) - 4px)
+    .meta-row .flex-row
+      flex-wrap: wrap
+  .content .bottom
+    padding-inline: var(--blueprint-inset)
+  &:not(:has(> .bg:not(.error)))
+    background: none
+    > .content
+      min-height: 0
+      aspect-ratio: auto
+      .top
+        margin-block: 1.25rem 0
+      .meta-row
+        --text-banner-theme: var(--text-p3)
+      @media screen and (min-width: $device-mobile-max + 1px)
+        .top-row .left:after
+          content: ''
+          flex: 1
+          align-self: center
+          height: 1rem
+          margin-inline: 8px
+          background: repeating-linear-gradient(-60deg, transparent 0 3px, var(--block-border) 3.5px 4px, transparent 4.5px 5px)
+      .bottom
+        // 侧栏切换时，标题随正文可用宽度缩放。
+        container-type: inline-size
+        justify-content: flex-start
+        padding-block: 2rem 1rem
+        @media screen and (max-width: $device-mobile-max)
+          padding-block: 1.5rem .5rem
+        .title
+          margin: 0
+          padding: 0
+          font-size: 'clamp(%s, 8cqi, %s)' % (($fs-root * 2) ($fs-root * 3))
+          line-height: 'max(%s + 7px, 1em + 4px)' % ($fs-root * 2)
+          font-weight: $fw-700
+          letter-spacing: -.01em
+          text-shadow: none
+          text-wrap: balance
+          overflow-wrap: anywhere
+
+// 沿用已有的封面加载状态，避免白色标题叠在空白底图上。
+.wiki-card-cover.no-cover
+  blueprint-grid()
+
+.wiki-card-cover.no-cover .wiki-project
+  min-height: 2.5rem
+  border-top: 1px solid var(--block-border)
+  background: var(--card)
+
+.wiki-card-info .project-icon:has(> img.error),
+.article.banner > .bg.error,
+.article.banner > .bg.error + .content .banner-mask,
+.post-list .post-card .cover > img.error
+  display: none
+
+.article.banner > .bg.error + .content,
+.post-list .post-card .cover:has(> img.error)
+  &:before, &:after
+    display: none
+  .top, .bottom, .cover-info
+    --text-banner: var(--text)
+    --text-banner-theme: var(--text-p1)
+    text-shadow: none
+  .cover-info
+    position: relative
+    color: var(--text)
+    .text
+      text-shadow: none
+
+.site-main > article.md-text.content
+  padding-inline: var(--blueprint-inset)
+  padding-top: 1rem
+  line-height: 1.8
+
+.article-banner-wrap + article.md-text.content
+  padding-top: 1.5rem
+  > :first-child, > br:first-child + p
+    margin-top: 0
+
+body[data-article-style='tech'] article.content
+  h2
+    font-weight: $fw-700
+  a.headerlink:first-child:before
+    color: $blueprint-on-primary
+
+.settings-button--primary,
+a.button.theme,
+a.tag-plugin.button[color='theme']
+  color: $blueprint-on-primary
+
+@media screen and (max-width: $device-mobile)
+  body[data-article-style='story'] .md-text.content > blockquote:not(:first-child)
+    --inset: .5rem
+    padding: .75rem 1rem
+
+.md-text .highlight,
+pre:not([class]):has(> code)
+  border: 1px solid var(--block-border)
+  border-radius: $border-button
+  box-shadow: 3px 3px 0 var(--block)
+  background-color: var(--card)
+
+.md-text .highlight .code
+  &:before, .line .comment
+    opacity: 1
+    color: var(--text-p3)
+  .line
+    .attr, .attribute, .title, .function, .type, .built_in
+      color: unquote('color-mix(in srgb, var(--link) 80%, var(--text-p0))')
+    .keyword, .meta-keyword, .literal
+      color: var(--blueprint-keyword)
+    .number, .variable, .regexp
+      color: var(--blueprint-number)
+    .string, .meta-string, .value
+      color: unquote('color-mix(in srgb, var(--accent) 40%, var(--text-p0))')
+
+.site-main :is(a, button, summary):focus-visible,
+:root .ui-interactive:focus-visible
+  outline: 2px solid var(--link)
+  outline-offset: -2px

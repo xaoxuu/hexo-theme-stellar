@@ -507,18 +507,18 @@ article:
 
 # 配置主题的视觉外观。
 appearance:
-  # 设置外观预设；可选值为 card、glass、minimal 或 flat。
+  # 设置外观预设；可选值为 card、glass、minimal、flat 或 blueprint（工程制图风）。
   preset: card
   # 设置配色模式；可选值为 auto、light 或 dark。
   color_scheme: auto
 
   # 配置主题语义颜色。
   colors:
-    # 设置主色。
+    # 设置主色。使用 blueprint 预设时，未指定主色则默认使用 #bfff5a。
     primary: hsl(192 98% 55%)
     # 设置强调色。
     accent: hsl(14 100% 57%)
-    # 设置链接颜色。
+    # 设置链接颜色。blueprint 预设下未指定时跟随所在文本的颜色。
     link: hsl(207 90% 54%)
 
   # 配置主题渐变。

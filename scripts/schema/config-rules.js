@@ -205,7 +205,7 @@ const CONFIG_RULES = Object.freeze([
   ["profiles.notebook.listing.sort.direction", { values: ["asc", "desc"] }],
   ["profiles.notebook.tag_icons", { ...stringRecord(), validator: "non_empty_record_keys" }],
 
-  ["appearance.preset", { values: ["card", "glass", "minimal", "flat"] }],
+  ["appearance.preset", { values: ["card", "glass", "minimal", "flat", "blueprint"] }],
   ["appearance.color_scheme", { values: ["auto", "light", "dark"] }],
   ["appearance.typography.font_size.*", { validator: "css_length" }],
   ["appearance.typography.font_family.*", { validator: "css_font_family" }],

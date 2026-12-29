@@ -1062,7 +1062,7 @@ function parseStellarConfig(input = {}) {
   if (isPlainObject(katex) && katex.css != null && katex.css !== CONFIG_DEFAULTS.features.math.katex.css && !Object.hasOwn(katex, "css_integrity")) {
     katex.css_integrity = null;
   }
-  return parseConfigSchema(CONFIG_SCHEMA, themeConfig, {
+  const config = parseConfigSchema(CONFIG_SCHEMA, themeConfig, {
     source,
     applyDefaults: true,
     mode: input.mode,
@@ -1070,6 +1070,14 @@ function parseStellarConfig(input = {}) {
     isFatalIssue: input.isFatalIssue,
     validate: validateStellarSemantics
   });
+  // 检查站点原始配置，保留用户显式指定的颜色，包括与全局默认色相同的值。
+  const { appearance } = config;
+  if (appearance.preset !== "blueprint") return config;
+  const overrides = themeConfig?.appearance?.colors;
+  const colors = { ...appearance.colors };
+  if (!isCssColor(overrides?.primary)) colors.primary = "#bfff5a";
+  if (!isCssColor(overrides?.link)) colors.link = "currentColor";
+  return deepFreeze({ ...config, appearance: { ...appearance, colors } });
 }
 
 function formatConfigWarnings(issues) {

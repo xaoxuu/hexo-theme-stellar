@@ -1,7 +1,7 @@
 /* global hexo */
 "use strict";
 
-const { formatConfigWarnings, parseStellarConfig } = require("../../lib/config-schema");
+const { formatConfigWarnings, isPlainObject, parseStellarConfig } = require("../../lib/config-schema");
 
 module.exports = ctx => {
   const hasSiteThemeConfig = ctx.config.theme_config !== undefined;
@@ -15,9 +15,14 @@ module.exports = ctx => {
     mode: "recover",
     onIssues: current => issues.push(...current)
   });
-  // Stylus reads Hexo's merged theme config, where array overrides are appended.
-  // Keep the palettes consistent with the schema's replacement semantics.
-  const leftbar = ctx.theme?.config?.appearance?.backgrounds?.leftbar;
+  // Stylus 读取 Hexo 已合并的配置，重新生成时也要同步预设和解析后的配色。
+  const appearance = ctx.theme?.config?.appearance;
+  if (isPlainObject(appearance)) {
+    appearance.preset = ctx.stellar.config.appearance.preset;
+    appearance.colors = { ...ctx.stellar.config.appearance.colors };
+  }
+  // Hexo 合并数组时会追加元素，侧栏渐变按配置替换。
+  const leftbar = appearance?.backgrounds?.leftbar;
   if (leftbar) {
     const gradient = ctx.stellar.config.appearance.backgrounds.leftbar.gradient;
     leftbar.gradient = {
