@@ -51,7 +51,7 @@
     "hexo-renderer-ejs": "^2.0.0",
     "hexo-renderer-stylus": "^3.0.1",
     "js-yaml": "^5.5.0",
-    "probe-image-size": "^7.4.0",
+    "probe-image-size": "^7.5.0",
     "sharp": "^0.35.5"
   },
   "homepage": "https://xaoxuu.com/wiki/stellar/",
